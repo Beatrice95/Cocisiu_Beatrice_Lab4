@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Cocisiu_Beatrice_Lab2.Models;
 
@@ -16,11 +17,20 @@ public class IndexModel : PageModel
 
     public IList<Book> Book { get; set; } = default!;
 
+    [BindProperty(SupportsGet = true)]
+    public int? AuthorID { get; set; }
+
+    public List<SelectListItem> Authors { get; private set; } = [];
+
     public async Task OnGetAsync()
     {
-        Book = await _context.Book
-            .Include(b => b.Publisher)
-            .ToListAsync();
+        Authors = await AuthorOptions.LoadAsync(_context);
+        var books = _context.Book.Include(b => b.Author).Include(b => b.Publisher).AsQueryable();
+        if (AuthorID.HasValue)
+        {
+            books = books.Where(b => b.AuthorID == AuthorID.Value);
+        }
 
+        Book = await books.ToListAsync();
     }
 }

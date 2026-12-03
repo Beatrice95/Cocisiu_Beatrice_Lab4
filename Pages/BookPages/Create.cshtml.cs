@@ -15,21 +15,27 @@ public class CreateModel : PageModel
         _context = context;
     }
 
-    public IActionResult OnGet()
+    public async Task<IActionResult> OnGetAsync()
     {
-        ViewData["PublisherID"] = new SelectList(_context.Set<Publisher>(), "ID",
-"PublisherName");
+        await LoadOptionsAsync();
         return Page();
     }
 
     [BindProperty]
     public Book Book { get; set; } = default!;
 
+    private async Task LoadOptionsAsync()
+    {
+        ViewData["AuthorID"] = await AuthorOptions.LoadAsync(_context);
+        ViewData["PublisherID"] = new SelectList(_context.Publisher, "ID", "PublisherName");
+    }
+
     // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD.
     public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid)
         {
+            await LoadOptionsAsync();
             return Page();
         }
 

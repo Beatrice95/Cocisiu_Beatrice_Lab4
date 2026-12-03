@@ -21,7 +21,7 @@
             @Html.DisplayNameFor(model => model.Book.Author)
         </dt>
         <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Book.Author)
+            @Model.Book.Author?.FirstName @Model.Book.Author?.LastName
         </dd>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Book.Price)
@@ -34,7 +34,13 @@
         </dt>
         <dd class="col-sm-10">
             @Html.DisplayFor(model => model.Book.PublishingDate)
-        </dd
+        </dd>
+        <dt class="col-sm-2">
+            Publisher Name
+        </dt>
+        <dd class="col-sm-10">
+            @Model.Book.Publisher?.PublisherName
+        </dd>
     </dl>
 </div>
 <div>

@@ -31,9 +31,14 @@ public class EditModel : PageModel
             return NotFound();
         }
         Book = book;
-        ViewData["PublisherID"] = new SelectList(_context.Set<Publisher>(), "ID",
-"PublisherName");
+        await LoadOptionsAsync();
         return Page();
+    }
+
+    private async Task LoadOptionsAsync()
+    {
+        ViewData["AuthorID"] = await AuthorOptions.LoadAsync(_context);
+        ViewData["PublisherID"] = new SelectList(_context.Publisher, "ID", "PublisherName");
     }
 
     // To protect from overposting attacks, enable the specific properties you want to bind to.
@@ -42,6 +47,7 @@ public class EditModel : PageModel
     {
         if (!ModelState.IsValid)
         {
+            await LoadOptionsAsync();
             return Page();
         }
 
