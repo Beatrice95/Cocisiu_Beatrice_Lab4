@@ -10,21 +10,31 @@
 <p>
     <a asp-page="Create">Create New</a>
 </p>
-<form method="get">
+<form asp-page="./Index" method="get">
     <label asp-for="AuthorID">Author</label>
     <select asp-for="AuthorID" asp-items="Model.Authors">
         <option value="">All authors</option>
     </select>
     <button type="submit">Filter</button>
+    <p>
+        <label for="SearchString">Find by Book Title / Author Name:</label>
+        <input type="text" id="SearchString" name="SearchString" value="@Model.CurrentFilter" />
+        <input type="submit" value="Search" class="btn btn-primary" /> |
+        <a asp-page="./Index">Back to full List</a>
+    </p>
 </form>
 <table class="table">
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.BookD.Books.First().Title)
+                <a asp-page="./Index" asp-route-sortOrder="@Model.TitleSort" asp-route-searchString="@Model.CurrentFilter" asp-route-authorID="@Model.AuthorID">
+                    @Html.DisplayNameFor(model => model.BookD.Books.First().Title)
+                </a>
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.BookD.Books.First().Author)
+                <a asp-page="./Index" asp-route-sortOrder="@Model.AuthorSort" asp-route-searchString="@Model.CurrentFilter" asp-route-authorID="@Model.AuthorID">
+                    @Html.DisplayNameFor(model => model.BookD.Books.First().Author)
+                </a>
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.BookD.Books.First().Price)

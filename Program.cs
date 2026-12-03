@@ -5,7 +5,8 @@ var connectionString = builder.Configuration.GetConnectionString("Cocisiu_Beatri
 builder.Services.AddDbContext<Cocisiu_Beatrice_Lab2Context>(options => options.UseSqlServer(connectionString));
 
 // Add services to the container.
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+    options.Conventions.AddPageRoute("/CategoryPages/Index", "Views/Categories/Index/{id:int?}"));
 
 var app = builder.Build();
 

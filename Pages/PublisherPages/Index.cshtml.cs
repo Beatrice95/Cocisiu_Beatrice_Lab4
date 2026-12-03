@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+using Cocisiu_Beatrice_Lab2.ViewModels;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Cocisiu_Beatrice_Lab2.Models;
@@ -14,10 +14,20 @@ public class IndexModel : PageModel
         _context = context;
     }
 
-    public IList<Publisher> Publisher { get; set; } = default!;
+    public PublisherIndexData PublisherData { get; } = new();
+    public int? PublisherID { get; private set; }
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync(int? id)
     {
-        Publisher = await _context.Publisher.ToListAsync();
+        PublisherData.Publishers = await _context.Publisher
+            .Include(p => p.Books!)
+            .ThenInclude(b => b.Author)
+            .OrderBy(p => p.PublisherName)
+            .ToListAsync();
+        if (id.HasValue)
+        {
+            PublisherID = id;
+            PublisherData.Books = PublisherData.Publishers.SingleOrDefault(p => p.ID == id)?.Books;
+        }
     }
 }

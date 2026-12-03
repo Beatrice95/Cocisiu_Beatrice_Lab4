@@ -18,13 +18,20 @@ public class IndexModel : PageModel
     public BookData BookD { get; } = new();
     public int? BookID { get; private set; }
 
+    public string TitleSort { get; private set; } = "";
+    public string AuthorSort { get; private set; } = "";
+    public string? CurrentFilter { get; private set; }
+
     [BindProperty(SupportsGet = true)]
     public int? AuthorID { get; set; }
 
     public List<SelectListItem> Authors { get; private set; } = [];
 
-    public async Task OnGetAsync(int? id)
+    public async Task OnGetAsync(int? id, string? sortOrder, string? searchString)
     {
+        TitleSort = string.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+        AuthorSort = sortOrder == "author" ? "author_desc" : "author";
+        CurrentFilter = searchString;
         Authors = await AuthorOptions.LoadAsync(_context);
         var books = _context.Book.AsNoTracking()
             .Include(b => b.Author)
@@ -37,6 +44,21 @@ public class IndexModel : PageModel
         }
 
         BookD.Books = await books.OrderBy(b => b.Title).ToListAsync();
+        if (!string.IsNullOrEmpty(searchString))
+        {
+            BookD.Books = BookD.Books.Where(b => b.Title.Contains(searchString)
+                || b.Author?.FirstName.Contains(searchString) == true
+                || b.Author?.LastName.Contains(searchString) == true);
+        }
+
+        BookD.Books = sortOrder switch
+        {
+            "title_desc" => BookD.Books.OrderByDescending(b => b.Title),
+            "author_desc" => BookD.Books.OrderByDescending(b => b.Author?.FullName),
+            "author" => BookD.Books.OrderBy(b => b.Author?.FullName),
+            _ => BookD.Books.OrderBy(b => b.Title)
+        };
+
         if (id.HasValue && BookD.Books.FirstOrDefault(b => b.ID == id) is Book selectedBook)
         {
             BookID = selectedBook.ID;
