@@ -11,7 +11,7 @@
 <hr />
 <div class="row">
     <div class="col-md-4">
-        <form method="post">
+        <form method="post" asp-route-id="@Model.Book.ID">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Book.ID" />
             <div class="form-group">
@@ -39,6 +39,24 @@
                 <select asp-for="Book.PublisherID" class="form-control" asp-items="ViewBag.PublisherID">
                 </select>
                 <span asp-validation-for="Book.PublisherID" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <table>
+                    @foreach (var row in Model.AssignedCategoryDataList.Chunk(3))
+                    {
+                        <tr>
+                            @foreach (var category in row)
+                            {
+                                <td>
+                                    <label>
+                                        <input type="checkbox" name="selectedCategories" value="@category.CategoryID" checked="@category.Assigned" />
+                                        @category.CategoryID @category.Name
+                                    </label>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </table>
             </div>
             <div class="form-group">
                 <input type="submit" value="Save" class="btn btn-primary" />

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Cocisiu_Beatrice_Lab2.Models
@@ -8,7 +8,7 @@ namespace Cocisiu_Beatrice_Lab2.Models
         public int ID { get; set; }
         [Display(Name = "Book Title")]
         public string Title { get; set; }
-        public int AuthorID { get; set; }
+        public int? AuthorID { get; set; }
         public Authors? Author { get; set; }
         
         [Column(TypeName = "decimal(6, 2)")]
@@ -19,5 +19,6 @@ namespace Cocisiu_Beatrice_Lab2.Models
 
         public int? PublisherID { get; set; }
         public Publisher? Publisher { get; set; }
+        public ICollection<BookCategory> BookCategories { get; set; } = new List<BookCategory>();
     }
 }

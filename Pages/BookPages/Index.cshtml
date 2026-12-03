@@ -1,8 +1,8 @@
-@page
+@page "/"
 @model Cocisiu_Beatrice_Lab2.Pages.BookPages.IndexModel
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Books";
 }
 
 <h1>Index</h1>
@@ -21,26 +21,27 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Book[0].Title)
+                @Html.DisplayNameFor(model => model.BookD.Books.First().Title)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Book[0].Author)
+                @Html.DisplayNameFor(model => model.BookD.Books.First().Author)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Book[0].Price)
+                @Html.DisplayNameFor(model => model.BookD.Books.First().Price)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Book[0].PublishingDate)
+                @Html.DisplayNameFor(model => model.BookD.Books.First().PublishingDate)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Book[0].Publisher!.PublisherName)
+                @Html.DisplayNameFor(model => model.BookD.Books.First().Publisher!.PublisherName)
             </th>
+            <th>BookCategories</th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model.Book) {
-        <tr>
+@foreach (var item in Model.BookD.Books) {
+        <tr class="@(item.ID == Model.BookID ? "table-success" : null)">
             <td>
                 @Html.DisplayFor(model => item.Title)
             </td>
@@ -57,6 +58,12 @@
                  @item.Publisher?.PublisherName
              </td>
              
+            <td>
+                @foreach (var link in item.BookCategories.OrderBy(link => link.CategoryID))
+                {
+                    @($"{link.CategoryID} {link.Category.CategoryName}")<br />
+                }
+            </td>
             <td>
                 <a asp-page="./Edit" asp-route-id="@item.ID">Edit</a> |
                 <a asp-page="./Details" asp-route-id="@item.ID">Details</a> |

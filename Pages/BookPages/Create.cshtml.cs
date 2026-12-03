@@ -1,47 +1,39 @@
 using Cocisiu_Beatrice_Lab2.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace Cocisiu_Beatrice_Lab2.Pages.BookPages;
 
-public class CreateModel : PageModel
+public class CreateModel(Cocisiu_Beatrice_Lab2Context context) : BookCategoriesPageModel
 {
-    private readonly Cocisiu_Beatrice_Lab2Context _context;
+    public Book Book { get; set; } = new();
 
-    public CreateModel(Cocisiu_Beatrice_Lab2Context context)
-    {
-        _context = context;
-    }
-
-    public async Task<IActionResult> OnGetAsync()
+    public async Task OnGetAsync()
     {
         await LoadOptionsAsync();
-        return Page();
     }
-
-    [BindProperty]
-    public Book Book { get; set; } = default!;
 
     private async Task LoadOptionsAsync()
     {
-        ViewData["AuthorID"] = await AuthorOptions.LoadAsync(_context);
-        ViewData["PublisherID"] = new SelectList(_context.Publisher, "ID", "PublisherName");
+        await PopulateAssignedCategoryData(context, Book);
+        ViewData["AuthorID"] = await AuthorOptions.LoadAsync(context);
+        ViewData["PublisherID"] = new SelectList(context.Publisher, "ID", "PublisherName");
     }
 
-    // To protect from overposting attacks, see https://aka.ms/RazorPagesCRUD.
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(int[] selectedCategories)
     {
-        if (!ModelState.IsValid)
+        var valid = await TryUpdateModelAsync(Book, "Book", b => b.Title, b => b.AuthorID,
+            b => b.Price, b => b.PublishingDate, b => b.PublisherID);
+        await UpdateBookCategories(context, selectedCategories, Book);
+        if (!valid)
         {
             await LoadOptionsAsync();
             return Page();
         }
 
-        _context.Book.Add(Book);
-        await _context.SaveChangesAsync();
-
+        context.Book.Add(Book);
+        await context.SaveChangesAsync();
         return RedirectToPage("./Index");
     }
 }

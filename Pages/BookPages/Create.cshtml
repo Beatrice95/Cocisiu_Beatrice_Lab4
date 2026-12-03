@@ -40,6 +40,24 @@
                 <span asp-validation-for="Book.Price" class="text-danger"></span>
             </div>
             <div class="form-group">
+                <table>
+                    @foreach (var row in Model.AssignedCategoryDataList.Chunk(3))
+                    {
+                        <tr>
+                            @foreach (var category in row)
+                            {
+                                <td>
+                                    <label>
+                                        <input type="checkbox" name="selectedCategories" value="@category.CategoryID" checked="@category.Assigned" />
+                                        @category.CategoryID @category.Name
+                                    </label>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </table>
+            </div>
+            <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />
             </div>
         </form>
